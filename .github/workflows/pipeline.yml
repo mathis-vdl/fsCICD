@@ -31,6 +31,34 @@ jobs:
       - name: Trigger deployment
         if: ${{ github.event_name == 'push' && !contains(join(github.event.commits.*.message, ' '), '#skip') }}
         run: curl ${{ secrets.RENDER_DEPLOY_HOOK }}
+      - name: Notify deployment success
+        if: ${{ success() && github.event_name == 'push' && !contains(join(github.event.commits.*.message, ' '), '#skip') }}
+        uses: sarisia/actions-status-discord@v1
+        with:
+          webhook: ${{ secrets.DISCORD_WEBHOOK }}
+          status: ${{ job.status }}
+          title: "Deployment Successful!"
+          description: |
+            A new version deployed to production
+            **Commit:** ${{ github.sha }}
+            **Message:** ${{ github.event.head_commit.message }}
+            **Author:** ${{ github.event.head_commit.author.name }}
+          nodetail: true
+          color: 0x2ecc71
+      - name: Notify build failure
+        if: ${{ failure() }}
+        uses: sarisia/actions-status-discord@v1
+        with:
+          webhook: ${{ secrets.DISCORD_WEBHOOK }}
+          status: ${{ job.status }}
+          title: "Build Failed!"
+          description: |
+            The pipeline encountered an error
+            **Commit:** ${{ github.event.pull_request.head.sha || github.sha }}
+            **Message:** ${{ github.event.head_commit.message || github.event.pull_request.title }}
+            **Author:** ${{ github.event.head_commit.author.name || github.actor }}
+            [View Workflow Run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+          color: 0xe74c3c
 
   tag_release:
     needs: [simple_deployment_pipeline]
