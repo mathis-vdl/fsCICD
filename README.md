@@ -16,4 +16,4 @@ Start by running `npm install` inside the project folder
 
 Render : https://fscicd.onrender.com/
 
-Other repository for the chapter : https://github.com/mathis-vdl/fsCICD
+Other repository for the chapter : https://github.com/mathis-vdl/CICDproject
